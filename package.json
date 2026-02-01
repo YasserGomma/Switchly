@@ -1,0 +1,50 @@
+{
+  "name": "switchly",
+  "version": "1.0.0",
+  "description": "Switch between multiple GitHub accounts easily - manage SSH keys, Git config, and GitHub CLI auth",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "switchly": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "github",
+    "git",
+    "ssh",
+    "account",
+    "switch",
+    "profile",
+    "cli",
+    "multi-account"
+  ],
+  "author": "Yasser",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "conf": "^13.0.1",
+    "inquirer": "^9.3.7",
+    "ora": "^8.1.1"
+  },
+  "devDependencies": {
+    "@types/inquirer": "^9.0.7",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yasser/switchly.git"
+  }
+}
