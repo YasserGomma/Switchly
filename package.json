@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "switchly": "./dist/index.js"
+    "switchly": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -45,6 +45,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/YasserGomma/Switchly"
+    "url": "git+https://github.com/YasserGomma/Switchly.git"
   }
 }
