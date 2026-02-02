@@ -1,3 +1,4 @@
+npm login
 # Switchly
 
 A CLI tool to easily switch between multiple GitHub accounts. Manage SSH keys, Git configuration, and GitHub CLI authentication all in one place.
