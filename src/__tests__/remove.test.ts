@@ -47,7 +47,9 @@ describe("Remove Command", () => {
   });
 
   it("should error when profile not found", async () => {
-    vi.mocked(getProfiles).mockReturnValue([{ name: "personal" }]);
+    vi.mocked(getProfiles).mockReturnValue([
+      { name: "personal", gitName: "P", gitEmail: "p@e.com", sshKeyPath: "", sshHost: "", createdAt: "2026-01-01T00:00:00.000Z" },
+    ]);
     vi.mocked(getProfile).mockReturnValue(null);
 
     await removeCommand("missing");
@@ -125,7 +127,9 @@ describe("Remove Command", () => {
   });
 
   it("should cancel when confirm is false", async () => {
-    vi.mocked(getProfiles).mockReturnValue([{ name: "p" }]);
+    vi.mocked(getProfiles).mockReturnValue([
+      { name: "p", gitName: "P", gitEmail: "p@e.com", sshKeyPath: "/.ssh/p", sshHost: "github.com-p", createdAt: "2026-01-01T00:00:00.000Z" },
+    ]);
     vi.mocked(getProfile).mockReturnValue({
       name: "p",
       gitName: "P",

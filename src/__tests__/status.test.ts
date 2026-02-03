@@ -79,7 +79,9 @@ describe("Status Command", () => {
       sshHost: "github.com-personal",
       createdAt: "2026-01-01T00:00:00.000Z",
     });
-    vi.mocked(getProfiles).mockReturnValue([{ name: "personal" }]);
+    vi.mocked(getProfiles).mockReturnValue([
+      { name: "personal", gitName: "P", gitEmail: "p@e.com", sshKeyPath: "", sshHost: "", createdAt: "2026-01-01T00:00:00.000Z" },
+    ]);
 
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
 

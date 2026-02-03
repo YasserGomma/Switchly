@@ -399,11 +399,11 @@ describe("Add Command", () => {
       expect(await tokenQ.validate("  ")).toBe("Token is required");
 
       // Test invalid
-      vi.mocked(validateToken).mockResolvedValue({ valid: false, user: null });
+      vi.mocked(validateToken).mockResolvedValue({ valid: false, user: null, scopes: [] });
       expect(await tokenQ.validate("bad_token")).toContain("Invalid token");
 
       // Test valid
-      vi.mocked(validateToken).mockResolvedValue({ valid: true, user: "octocat" });
+      vi.mocked(validateToken).mockResolvedValue({ valid: true, user: "octocat", scopes: [] });
       expect(await tokenQ.validate("ghp_good")).toBe(true);
     });
 

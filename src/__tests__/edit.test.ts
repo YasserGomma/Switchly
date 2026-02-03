@@ -389,9 +389,9 @@ describe("Edit Command", () => {
 
       const tokenQ = capturedQuestions.find((q: any) => q.name === "ghToken");
       expect(await tokenQ.validate("")).toBe("Token is required");
-      vi.mocked(validateToken).mockResolvedValue({ valid: false, user: null });
+      vi.mocked(validateToken).mockResolvedValue({ valid: false, user: null, scopes: [] });
       expect(await tokenQ.validate("bad")).toContain("Invalid token");
-      vi.mocked(validateToken).mockResolvedValue({ valid: true, user: "user" });
+      vi.mocked(validateToken).mockResolvedValue({ valid: true, user: "user", scopes: [] });
       expect(await tokenQ.validate("good")).toBe(true);
     });
 

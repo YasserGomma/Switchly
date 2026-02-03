@@ -55,7 +55,9 @@ describe("Switch Command", () => {
   });
 
   it("should error when profile not found", async () => {
-    vi.mocked(getProfiles).mockReturnValue([{ name: "personal" }]);
+    vi.mocked(getProfiles).mockReturnValue([
+      { name: "personal", gitName: "P", gitEmail: "p@e.com", sshKeyPath: "", sshHost: "", createdAt: "2026-01-01T00:00:00.000Z" },
+    ]);
     vi.mocked(getProfile).mockReturnValue(null);
 
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
