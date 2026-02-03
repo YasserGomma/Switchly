@@ -4,9 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/switchly.svg)](https://www.npmjs.com/package/switchly)
 [![Node.js](https://img.shields.io/node/v/switchly)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/YasserGomma/Switchly/actions/workflows/ci.yml/badge.svg)](https://github.com/YasserGomma/Switchly/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/YasserGomma/Switchly/graph/badge.svg)](https://codecov.io/gh/YasserGomma/Switchly)
-[![GitHub stars](https://img.shields.io/github/stars/YasserGomma/Switchly.svg)](https://github.com/YasserGomma/Switchly)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 
 **Switch between multiple GitHub accounts in one command.** Manage SSH keys, Git config, and GitHub CLI auth from a single CLI—no more editing `~/.ssh/config` or juggling credentials by hand.
