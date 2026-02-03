@@ -147,8 +147,8 @@ export async function disableSigning(): Promise<void> {
 export async function listGPGKeys(): Promise<string[]> {
   try {
     const { stdout } = await execAsync("gpg --list-secret-keys --keyid-format=long 2>/dev/null");
-    const matches = stdout.match(/sec\s+\w+\/([A-F0-9]+)/gi) || [];
-    return matches.map((m) => m.split("/")[1]);
+    const matches = [...stdout.matchAll(/sec\s+\w+\/([A-F0-9]+)/gi)];
+    return matches.map((m) => m[1]);
   } catch {
     return [];
   }

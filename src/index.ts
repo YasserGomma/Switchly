@@ -7,13 +7,23 @@ import { switchCommand } from "./commands/switch.js";
 import { removeCommand } from "./commands/remove.js";
 import { statusCommand } from "./commands/status.js";
 import { keysCommand } from "./commands/keys.js";
+import { editCommand } from "./commands/edit.js";
+import { cloneCommand } from "./commands/clone.js";
+import { initCommand } from "./commands/init.js";
+import { renameCommand } from "./commands/rename.js";
+import { exportCommand } from "./commands/export.js";
+import { importCommand } from "./commands/import.js";
+import { autoCommand } from "./commands/auto.js";
+import { bindCommand } from "./commands/bind.js";
+import { guardCommand } from "./commands/guard.js";
+import { logCommand } from "./commands/log.js";
 
 const program = new Command();
 
 program
   .name("switchly")
   .description("Switch between multiple GitHub accounts easily")
-  .version("1.0.0");
+  .version("1.0.4");
 
 program
   .command("add")
@@ -55,6 +65,69 @@ program
   .command("keys")
   .description("List all SSH keys on this machine")
   .action(keysCommand);
+
+// ============================================
+// New commands
+// ============================================
+
+program
+  .command("edit [profile]")
+  .description("Edit an existing profile")
+  .action(editCommand);
+
+program
+  .command("clone <source> [new-name]")
+  .description("Clone an existing profile")
+  .action(cloneCommand);
+
+program
+  .command("init")
+  .description("Create a profile from existing Git/SSH configuration")
+  .action(initCommand);
+
+program
+  .command("rename <old-name> <new-name>")
+  .description("Rename a profile")
+  .action(renameCommand);
+
+program
+  .command("export [file]")
+  .description("Export profiles to a JSON file")
+  .option("--include-tokens", "Include GitHub tokens in export")
+  .action(exportCommand);
+
+program
+  .command("import <file>")
+  .description("Import profiles from a JSON file")
+  .option("--merge", "Auto-skip existing profiles")
+  .option("--overwrite", "Auto-overwrite existing profiles")
+  .action(importCommand);
+
+const autoCmd = program
+  .command("auto [subcommand] [profile]")
+  .description("Directory-based auto-switching")
+  .option("-q, --quiet", "Suppress output (for shell hooks)")
+  .action((subcommand, profile, options) => {
+    return autoCommand(subcommand, profile, options);
+  });
+
+program
+  .command("bind [profile-or-subcommand]")
+  .description("Bind a profile to the current directory")
+  .action(bindCommand);
+
+program
+  .command("guard [subcommand]")
+  .description("Git hook profile guard")
+  .option("--strict", "Always block on mismatch (no prompt)")
+  .action(guardCommand);
+
+program
+  .command("log")
+  .description("Show profile switch history")
+  .option("-n, --number <count>", "Number of entries to show", "20")
+  .option("--clear", "Clear switch history")
+  .action(logCommand);
 
 // Default to status if no command given
 program

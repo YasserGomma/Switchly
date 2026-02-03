@@ -7,6 +7,7 @@ import {
   getProfile,
   setActiveProfile,
   getActiveProfileName,
+  addHistoryEvent,
 } from "../services/store.js";
 import { setGitUser, setSigningConfig, disableSigning } from "../services/git.js";
 import { switchGhAuth, isGhInstalled } from "../services/gh.js";
@@ -108,6 +109,14 @@ export async function switchCommand(profileName?: string): Promise<void> {
       log.dim("GitHub CLI (gh) not installed, skipping auth switch");
     }
   }
+
+  // Record switch in history
+  addHistoryEvent({
+    from: currentProfile,
+    to: profileName!,
+    timestamp: new Date().toISOString(),
+    trigger: "manual",
+  });
 
   // Update active profile
   setActiveProfile(profileName!);

@@ -1,6 +1,6 @@
 import { exec } from "child_process";
 import { promisify } from "util";
-import { readFile, writeFile, access, mkdir } from "fs/promises";
+import { readFile, writeFile, access, mkdir, rename } from "fs/promises";
 import { homedir } from "os";
 import { join } from "path";
 import type { SSHConfig } from "../types/index.js";
@@ -210,5 +210,62 @@ export async function sshKeyExists(profileName: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function renameSSHHostConfig(
+  oldName: string,
+  newName: string
+): Promise<void> {
+  const oldHost = `github.com-${oldName}`;
+  const newHost = `github.com-${newName}`;
+  const newKeyPath = `~/.ssh/switchly_${newName}`;
+
+  const currentContent = await readSSHConfig();
+  const lines = currentContent.split("\n");
+  const newLines: string[] = [];
+  let insideOldHost = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim().toLowerCase();
+
+    if (trimmed.startsWith("host ")) {
+      insideOldHost = line.includes(oldHost);
+      if (insideOldHost) {
+        newLines.push(`Host ${newHost}`);
+        continue;
+      }
+    }
+
+    if (insideOldHost) {
+      if (trimmed.startsWith("identityfile")) {
+        newLines.push(`  IdentityFile ${newKeyPath}`);
+        continue;
+      }
+    }
+
+    newLines.push(line);
+  }
+
+  await writeSSHConfig(newLines.join("\n"));
+}
+
+export async function renameSSHKey(
+  oldName: string,
+  newName: string
+): Promise<void> {
+  const oldPath = getSSHKeyPath(oldName);
+  const newPath = getSSHKeyPath(newName);
+
+  try {
+    await rename(oldPath, newPath);
+  } catch {
+    // Private key might not exist
+  }
+
+  try {
+    await rename(`${oldPath}.pub`, `${newPath}.pub`);
+  } catch {
+    // Public key might not exist
   }
 }
