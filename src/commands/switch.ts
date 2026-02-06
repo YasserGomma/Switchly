@@ -69,6 +69,7 @@ export async function switchCommand(
 
   const currentProfile = getActiveProfileName();
   if (currentProfile === profileName) {
+    writePromptFile(profileName!);
     log.info(`Already using profile "${profileName}"`);
     return;
   }
