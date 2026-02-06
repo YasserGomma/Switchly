@@ -6,6 +6,7 @@ import {
   getActiveProfileName,
   getBindings,
   profileExists,
+  findRestriction,
 } from "../services/store.js";
 import { isGitRepo } from "../services/git.js";
 
@@ -87,11 +88,14 @@ async function guardInstall(): Promise<void> {
       // No .switchlyrc
     }
 
-    if (!hasBind && !hasRc) {
+    const hasRestriction = findRestriction(cwd) !== null;
+
+    if (!hasBind && !hasRc && !hasRestriction) {
       console.log();
       log.warning("No profile is associated with this repo yet.");
       console.log(chalk.dim("  Set one with: switchly auto set <profile>"));
       console.log(chalk.dim("  Or bind with: switchly bind <profile>"));
+      console.log(chalk.dim("  Or restrict with: switchly restrict <profile>"));
     }
   } catch (error: any) {
     log.error(`Failed to install hook: ${error.message}`);
@@ -160,13 +164,22 @@ async function guardCheck(options: GuardOptions): Promise<void> {
   let expectedProfile: string | null = null;
   let source = "";
 
-  // Check bindings first
-  const bindings = getBindings();
-  for (const [boundPath, profileName] of Object.entries(bindings)) {
-    if (cwd === boundPath || cwd.startsWith(boundPath + "/")) {
-      expectedProfile = profileName;
-      source = "binding";
-      break;
+  // Check restrictions first (highest priority)
+  const restriction = findRestriction(cwd);
+  if (restriction) {
+    expectedProfile = restriction.profileName;
+    source = "restriction";
+  }
+
+  // Check bindings (only if no restriction matched)
+  if (!expectedProfile) {
+    const bindings = getBindings();
+    for (const [boundPath, profileName] of Object.entries(bindings)) {
+      if (cwd === boundPath || cwd.startsWith(boundPath + "/")) {
+        expectedProfile = profileName;
+        source = "binding";
+        break;
+      }
     }
   }
 

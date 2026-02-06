@@ -8,8 +8,10 @@ import {
   getProfile,
   removeProfile,
   getActiveProfileName,
+  removeRestrictionsForProfile,
 } from "../services/store.js";
 import { removeSSHHostConfig, getSSHKeyPath } from "../services/ssh.js";
+import { writePromptFile } from "../services/promptFile.js";
 
 interface RemoveOptions {
   force?: boolean;
@@ -97,6 +99,15 @@ export async function removeCommand(
   const removed = removeProfile(profileName!);
 
   if (removed) {
+    // Clean up restrictions referencing this profile
+    const removedRestrictions = removeRestrictionsForProfile(profileName!);
+    if (removedRestrictions > 0) {
+      log.info(
+        `Removed ${removedRestrictions} restriction(s) referencing "${profileName}".`
+      );
+    }
+
+    writePromptFile(getActiveProfileName());
     log.success(`Profile "${profileName}" removed.`);
 
     if (isActive) {

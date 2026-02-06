@@ -8,11 +8,20 @@ import {
   setActiveProfile,
   getActiveProfileName,
   addHistoryEvent,
+  findRestriction,
 } from "../services/store.js";
+import { writePromptFile } from "../services/promptFile.js";
 import { setGitUser, setSigningConfig, disableSigning } from "../services/git.js";
 import { switchGhAuth, isGhInstalled } from "../services/gh.js";
 
-export async function switchCommand(profileName?: string): Promise<void> {
+interface SwitchOptions {
+  force?: boolean;
+}
+
+export async function switchCommand(
+  profileName?: string,
+  options: SwitchOptions = {}
+): Promise<void> {
   const profiles = getProfiles();
 
   if (profiles.length === 0) {
@@ -51,6 +60,22 @@ export async function switchCommand(profileName?: string): Promise<void> {
   const currentProfile = getActiveProfileName();
   if (currentProfile === profileName) {
     log.info(`Already using profile "${profileName}"`);
+    return;
+  }
+
+  // Check for directory restriction
+  const cwd = process.cwd();
+  const restriction = findRestriction(cwd);
+  if (restriction && restriction.profileName !== profileName && !options.force) {
+    log.error(
+      `This directory is restricted to profile "${restriction.profileName}".`
+    );
+    console.log(chalk.dim(`  Restricted path: ${restriction.dir}`));
+    console.log(
+      chalk.dim(
+        `  Use --force to override: switchly use ${profileName} --force`
+      )
+    );
     return;
   }
 
@@ -120,6 +145,7 @@ export async function switchCommand(profileName?: string): Promise<void> {
 
   // Update active profile
   setActiveProfile(profileName!);
+  writePromptFile(profileName!);
   console.log();
   log.success(`Switched to profile "${profileName}"`);
 

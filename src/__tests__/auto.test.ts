@@ -16,6 +16,7 @@ vi.mock("../services/store.js", () => ({
   getBindings: vi.fn(() => ({})),
   addHistoryEvent: vi.fn(),
   profileExists: vi.fn(() => true),
+  findRestriction: vi.fn(() => null),
 }));
 
 // Mock git service

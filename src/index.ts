@@ -16,7 +16,9 @@ import { importCommand } from "./commands/import.js";
 import { autoCommand } from "./commands/auto.js";
 import { bindCommand } from "./commands/bind.js";
 import { guardCommand } from "./commands/guard.js";
+import { restrictCommand } from "./commands/restrict.js";
 import { logCommand } from "./commands/log.js";
+import { promptCommand } from "./commands/prompt.js";
 
 const program = new Command();
 
@@ -45,6 +47,7 @@ program
   .command("use [profile]")
   .alias("switch")
   .description("Switch to a GitHub profile")
+  .option("-f, --force", "Override directory restrictions")
   .action(switchCommand);
 
 program
@@ -117,6 +120,12 @@ program
   .action(bindCommand);
 
 program
+  .command("restrict [profile-or-subcommand]")
+  .alias("lock")
+  .description("Restrict a directory to a specific profile (blocks switching)")
+  .action(restrictCommand);
+
+program
   .command("guard [subcommand]")
   .description("Git hook profile guard")
   .option("--strict", "Always block on mismatch (no prompt)")
@@ -128,6 +137,11 @@ program
   .option("-n, --number <count>", "Number of entries to show", "20")
   .option("--clear", "Clear switch history")
   .action(logCommand);
+
+program
+  .command("prompt")
+  .description("Print active profile name for use in shell prompt (e.g. PS1='[$(switchly prompt)] %# ')")
+  .action(promptCommand);
 
 // Default to status if no command given
 program

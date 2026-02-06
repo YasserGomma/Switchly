@@ -5,6 +5,7 @@ vi.mock("../services/store.js", () => ({
   getProfile: vi.fn(),
   removeProfile: vi.fn(),
   getActiveProfileName: vi.fn(),
+  removeRestrictionsForProfile: vi.fn(() => 0),
 }));
 
 vi.mock("../services/ssh.js", () => ({

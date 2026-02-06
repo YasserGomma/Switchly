@@ -6,6 +6,7 @@ vi.mock("../services/store.js", () => ({
   setActiveProfile: vi.fn(),
   getActiveProfileName: vi.fn(),
   addHistoryEvent: vi.fn(),
+  findRestriction: vi.fn(() => null),
 }));
 
 vi.mock("../services/git.js", () => ({

@@ -27,6 +27,7 @@ switchly use personal   # or switchly use work
   - [Core Commands](#core-commands)
   - [Profile Management](#profile-management)
   - [Auto-Switching](#auto-switching)
+  - [Directory Restriction](#directory-restriction)
   - [Profile Guard](#profile-guard)
   - [Backup & Migration](#backup--migration)
   - [Switch History](#switch-history)
@@ -48,9 +49,11 @@ switchly use personal   # or switchly use work
 | **Commit signing** | Attach different signing keys (SSH or GPG) per profile |
 | **Auto-switching** | Automatically switch profiles based on directory (`.switchlyrc`) |
 | **Directory binding** | Bind a profile to a repo so it auto-activates when you enter it |
+| **Directory restriction** | Lock a directory to a profile—block switching to any other profile |
 | **Profile guard** | Pre-commit hook that blocks commits with the wrong identity |
 | **Import / Export** | Back up and restore profiles across machines |
 | **Switch history** | Log of every profile switch with timestamps |
+| **Shell prompt** | Show the active profile name in your terminal prompt (`switchly prompt`) |
 | **Init from config** | Create a profile from your existing Git/SSH setup |
 
 ---
@@ -164,6 +167,28 @@ switchly use
 switchly status
 switchly status -v   # Verbose (includes SSH test)
 ```
+
+#### Show profile in shell prompt
+
+Keep the active profile name visible in your terminal prompt. After switching with `switchly use` (or auto-switching), the current profile is written to `~/.switchly_prompt`. Use the `prompt` command in your prompt so it updates automatically:
+
+**Zsh** (add to `~/.zshrc`):
+
+```bash
+# Show [profile] or nothing when no profile is active
+setopt PROMPT_SUBST
+PS1='[$(switchly prompt)] %# '
+# Optional: only show when a profile is set (with color):
+PS1='%F{cyan}${${:-$(switchly prompt)}:+[$(switchly prompt)] }%f%# '
+```
+
+**Bash** (add to `~/.bashrc`):
+
+```bash
+PS1='[$(switchly prompt)] \u@\h:\w\$ '
+```
+
+The prompt file is updated whenever you run `switchly use`, `switchly remove` (if the active profile changes), or when auto-switching runs (e.g. on `cd` with the auto hook).
 
 #### List SSH keys
 
@@ -290,7 +315,43 @@ switchly bind list      # List all bindings
 switchly bind remove    # Remove binding for current directory
 ```
 
-**Priority order**: Bindings take precedence over `.switchlyrc` files.
+**Priority order**: Restrictions > Bindings > `.switchlyrc` files.
+
+---
+
+### Directory Restriction
+
+Lock a directory to a specific profile. Unlike bindings (which are a soft suggestion), restrictions **block** switching to any other profile while inside that directory.
+
+#### Restrict a directory
+
+```bash
+cd ~/projects/work-repo
+switchly restrict work
+# or: switchly lock work
+```
+
+This locks the current directory to the `work` profile. Any attempt to `switchly use` a different profile while inside this directory will be blocked. A binding is also created automatically so auto-switching works.
+
+#### Override a restriction
+
+```bash
+switchly use personal --force   # Bypass the restriction
+```
+
+#### List restrictions
+
+```bash
+switchly restrict list
+```
+
+#### Remove a restriction
+
+```bash
+switchly restrict remove   # Remove restriction for current directory
+```
+
+Restrictions propagate to subdirectories. If you restrict `~/projects/work`, all directories under it are also restricted.
 
 ---
 
@@ -412,6 +473,7 @@ You can set a different signing key (SSH or GPG) per profile so commits use the 
 | `switchly remove [profile]` / `rm` | Remove a profile |
 | `switchly init` | Create profile from existing config |
 | `switchly status` | Show current status |
+| `switchly prompt` | Print active profile name (for use in shell prompt) |
 | `switchly keys` | List SSH keys |
 | `switchly auto set <profile>` | Set auto-switch for current directory |
 | `switchly auto remove` | Remove `.switchlyrc` from current directory |
@@ -420,6 +482,9 @@ You can set a different signing key (SSH or GPG) per profile so commits use the 
 | `switchly bind [profile]` | Bind profile to current directory |
 | `switchly bind list` | List all directory bindings |
 | `switchly bind remove` | Remove binding for current directory |
+| `switchly restrict [profile]` / `lock` | Restrict directory to a profile (blocks switching) |
+| `switchly restrict list` | List all directory restrictions |
+| `switchly restrict remove` | Remove restriction for current directory |
 | `switchly guard install` | Install pre-commit guard hook |
 | `switchly guard remove` | Remove guard hook |
 | `switchly export [file]` | Export profiles to JSON |

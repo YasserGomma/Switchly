@@ -23,6 +23,7 @@ export interface Config {
   profiles: Profile[];
   activeProfile: string | null;
   bindings: Record<string, string>;
+  restrictions: Record<string, string>;
   history: SwitchEvent[];
 }
 

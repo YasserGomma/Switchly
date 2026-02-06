@@ -10,7 +10,9 @@ import {
   getBindings,
   addHistoryEvent,
   profileExists,
+  findRestriction,
 } from "../services/store.js";
+import { writePromptFile } from "../services/promptFile.js";
 import { setGitUser, setSigningConfig, disableSigning } from "../services/git.js";
 import { switchGhAuth, isGhInstalled } from "../services/gh.js";
 
@@ -82,10 +84,17 @@ async function autoRemove(): Promise<void> {
 
 async function autoCheck(options: AutoOptions): Promise<void> {
   const quiet = options.quiet || false;
+  const cwd = process.cwd();
+
+  // Priority 0: Check restrictions (hard lock)
+  const restriction = findRestriction(cwd);
+  if (restriction) {
+    await switchToProfile(restriction.profileName, "bind", quiet);
+    return;
+  }
 
   // Priority 1: Check bindings
   const bindings = getBindings();
-  const cwd = process.cwd();
 
   for (const [boundPath, profileName] of Object.entries(bindings)) {
     if (cwd === boundPath || cwd.startsWith(boundPath + "/")) {
@@ -194,6 +203,7 @@ async function switchToProfile(
   }
 
   setActiveProfile(profileName);
+  writePromptFile(profileName);
 
   if (!quiet) {
     log.success(`Auto-switched to "${profileName}" (${trigger})`);

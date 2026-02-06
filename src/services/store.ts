@@ -7,6 +7,7 @@ const config = new Conf<Config>({
     profiles: [],
     activeProfile: null,
     bindings: {},
+    restrictions: {},
     history: [],
   },
 });
@@ -91,6 +92,19 @@ export function renameProfile(oldName: string, newName: string): boolean {
     config.set("bindings", bindings);
   }
 
+  // Update restrictions that reference this profile
+  const restrictions = getRestrictions();
+  let restrictionsChanged = false;
+  for (const [path, profileName] of Object.entries(restrictions)) {
+    if (profileName === oldName) {
+      restrictions[path] = newName;
+      restrictionsChanged = true;
+    }
+  }
+  if (restrictionsChanged) {
+    config.set("restrictions", restrictions);
+  }
+
   return true;
 }
 
@@ -114,6 +128,59 @@ export function removeBinding(dirPath: string): boolean {
   delete bindings[dirPath];
   config.set("bindings", bindings);
   return true;
+}
+
+// ============================================
+// Restrictions (path -> profile, hard lock)
+// ============================================
+
+export function getRestrictions(): Record<string, string> {
+  return config.get("restrictions") || {};
+}
+
+export function setRestriction(dirPath: string, profileName: string): void {
+  const restrictions = getRestrictions();
+  restrictions[dirPath] = profileName;
+  config.set("restrictions", restrictions);
+}
+
+export function removeRestriction(dirPath: string): boolean {
+  const restrictions = getRestrictions();
+  if (!(dirPath in restrictions)) return false;
+  delete restrictions[dirPath];
+  config.set("restrictions", restrictions);
+  return true;
+}
+
+export function findRestriction(
+  dir: string
+): { dir: string; profileName: string } | null {
+  const restrictions = getRestrictions();
+  let bestMatch: { dir: string; profileName: string } | null = null;
+
+  for (const [restrictedPath, profileName] of Object.entries(restrictions)) {
+    if (dir === restrictedPath || dir.startsWith(restrictedPath + "/")) {
+      if (!bestMatch || restrictedPath.length > bestMatch.dir.length) {
+        bestMatch = { dir: restrictedPath, profileName };
+      }
+    }
+  }
+  return bestMatch;
+}
+
+export function removeRestrictionsForProfile(profileName: string): number {
+  const restrictions = getRestrictions();
+  let count = 0;
+  for (const [path, name] of Object.entries(restrictions)) {
+    if (name === profileName) {
+      delete restrictions[path];
+      count++;
+    }
+  }
+  if (count > 0) {
+    config.set("restrictions", restrictions);
+  }
+  return count;
 }
 
 // ============================================
