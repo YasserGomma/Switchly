@@ -48,28 +48,22 @@ export async function switchCommand(
     profileName = answer.profile;
   }
 
+  // Check for directory restriction — auto-switch to restricted profile
+  const cwd = process.cwd();
+  const restriction = findRestriction(cwd);
+  if (restriction && restriction.profileName !== profileName && !options.force) {
+    log.info(
+      `This directory is restricted to profile "${restriction.profileName}". Switching automatically.`
+    );
+    profileName = restriction.profileName;
+  }
+
   const profile = getProfile(profileName!);
 
   if (!profile) {
     log.error(`Profile "${profileName}" not found.`);
     console.log(chalk.dim("\nAvailable profiles:"));
     profiles.forEach((p) => console.log(chalk.dim(`  - ${p.name}`)));
-    return;
-  }
-
-  // Check for directory restriction
-  const cwd = process.cwd();
-  const restriction = findRestriction(cwd);
-  if (restriction && restriction.profileName !== profileName && !options.force) {
-    log.error(
-      `This directory is restricted to profile "${restriction.profileName}".`
-    );
-    console.log(chalk.dim(`  Restricted path: ${restriction.dir}`));
-    console.log(
-      chalk.dim(
-        `  Use --force to override: switchly use ${profileName} --force`
-      )
-    );
     return;
   }
 
