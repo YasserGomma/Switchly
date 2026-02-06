@@ -57,12 +57,6 @@ export async function switchCommand(
     return;
   }
 
-  const currentProfile = getActiveProfileName();
-  if (currentProfile === profileName) {
-    log.info(`Already using profile "${profileName}"`);
-    return;
-  }
-
   // Check for directory restriction
   const cwd = process.cwd();
   const restriction = findRestriction(cwd);
@@ -76,6 +70,12 @@ export async function switchCommand(
         `  Use --force to override: switchly use ${profileName} --force`
       )
     );
+    return;
+  }
+
+  const currentProfile = getActiveProfileName();
+  if (currentProfile === profileName) {
+    log.info(`Already using profile "${profileName}"`);
     return;
   }
 
