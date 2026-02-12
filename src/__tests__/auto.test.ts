@@ -6,6 +6,13 @@ vi.mock("fs/promises", () => ({
   writeFile: vi.fn(),
   unlink: vi.fn(),
   access: vi.fn(),
+  appendFile: vi.fn(),
+}));
+
+// Mock fs
+vi.mock("fs", () => ({
+  existsSync: vi.fn(() => false),
+  readFileSync: vi.fn(() => ""),
 }));
 
 // Mock store
@@ -364,9 +371,25 @@ describe("Auto Command", () => {
   // auto install
   // ========================================
   describe("auto install", () => {
-    it("should display shell hook instructions", async () => {
+    it("should add shell hook to config file", async () => {
+      const { existsSync } = await import("fs");
+      const { appendFile } = await import("fs/promises");
+      vi.mocked(existsSync).mockReturnValue(false);
+
       await autoCommand("install");
-      expect(log.title).toHaveBeenCalledWith("Shell Hook Installation");
+      expect(appendFile).toHaveBeenCalled();
+      expect(log.success).toHaveBeenCalledWith(expect.stringContaining("Shell hook added"));
+    });
+
+    it("should skip if hook already installed", async () => {
+      const { existsSync, readFileSync } = await import("fs");
+      const { appendFile } = await import("fs/promises");
+      vi.mocked(existsSync).mockReturnValue(true);
+      vi.mocked(readFileSync).mockReturnValue("# Switchly auto-switch\nsome content");
+
+      await autoCommand("install");
+      expect(appendFile).not.toHaveBeenCalled();
+      expect(log.info).toHaveBeenCalledWith(expect.stringContaining("already installed"));
     });
   });
 

@@ -10,6 +10,7 @@ import {
   getBindings,
   setBinding,
 } from "../services/store.js";
+import { autoInstall } from "./auto.js";
 
 export async function restrictCommand(
   subcommandOrProfile?: string
@@ -52,6 +53,9 @@ async function restrictSet(profileName: string): Promise<void> {
     setBinding(cwd, profileName);
     console.log(chalk.dim("  A binding was also set for auto-switching."));
   }
+
+  // Auto-install shell hook if not already installed
+  await autoInstall();
 }
 
 async function restrictInteractive(): Promise<void> {

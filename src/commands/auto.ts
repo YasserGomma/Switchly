@@ -1,6 +1,7 @@
-import { readFile, writeFile, unlink, access } from "fs/promises";
+import { readFile, writeFile, unlink, access, appendFile } from "fs/promises";
 import { join, dirname, resolve } from "path";
 import { homedir } from "os";
+import { existsSync, readFileSync } from "fs";
 import chalk from "chalk";
 import { log } from "../utils/logger.js";
 import {
@@ -36,12 +37,15 @@ export async function autoCommand(
       return autoCheck(options);
     case "install":
       return autoInstall();
+    case "uninstall":
+      return autoUninstall();
     default:
       log.info("Usage:");
       console.log(chalk.dim("  switchly auto set <profile>  - Set auto-switch for current directory"));
       console.log(chalk.dim("  switchly auto remove         - Remove auto-switch for current directory"));
       console.log(chalk.dim("  switchly auto check          - Check and switch profile (for shell hook)"));
-      console.log(chalk.dim("  switchly auto install         - Show shell hook installation instructions"));
+      console.log(chalk.dim("  switchly auto install        - Add shell hook to your shell config"));
+      console.log(chalk.dim("  switchly auto uninstall      - Remove shell hook from your shell config"));
   }
 }
 
@@ -210,34 +214,103 @@ async function switchToProfile(
   }
 }
 
-async function autoInstall(): Promise<void> {
-  log.title("Shell Hook Installation");
+const HOOK_MARKER = "# Switchly auto-switch";
 
-  console.log(chalk.cyan("Zsh") + chalk.dim(" (add to ~/.zshrc):"));
-  console.log();
-  console.log(chalk.white(`  # Switchly auto-switch`));
-  console.log(chalk.white(`  switchly_auto_switch() {`));
-  console.log(chalk.white(`    switchly auto check --quiet 2>/dev/null`));
-  console.log(chalk.white(`  }`));
-  console.log(chalk.white(`  chpwd_functions=(\${chpwd_functions[@]} "switchly_auto_switch")`));
+const ZSH_HOOK = `
+${HOOK_MARKER}
+switchly_auto_switch() {
+  switchly auto check --quiet 2>/dev/null
+}
+chpwd_functions=(\${chpwd_functions[@]} "switchly_auto_switch")
+`;
 
-  console.log();
-  console.log(chalk.cyan("Bash") + chalk.dim(" (add to ~/.bashrc):"));
-  console.log();
-  console.log(chalk.white(`  # Switchly auto-switch`));
-  console.log(chalk.white(`  switchly_auto_switch() {`));
-  console.log(chalk.white(`    switchly auto check --quiet 2>/dev/null`));
-  console.log(chalk.white(`  }`));
-  console.log(chalk.white(`  PROMPT_COMMAND="switchly_auto_switch;\${PROMPT_COMMAND}"`));
+const BASH_HOOK = `
+${HOOK_MARKER}
+switchly_auto_switch() {
+  switchly auto check --quiet 2>/dev/null
+}
+PROMPT_COMMAND="switchly_auto_switch;\${PROMPT_COMMAND}"
+`;
 
-  console.log();
-  console.log(chalk.cyan("Fish") + chalk.dim(" (add to ~/.config/fish/config.fish):"));
-  console.log();
-  console.log(chalk.white(`  # Switchly auto-switch`));
-  console.log(chalk.white(`  function __switchly_auto_switch --on-variable PWD`));
-  console.log(chalk.white(`    switchly auto check --quiet 2>/dev/null`));
-  console.log(chalk.white(`  end`));
+const FISH_HOOK = `
+${HOOK_MARKER}
+function __switchly_auto_switch --on-variable PWD
+  switchly auto check --quiet 2>/dev/null
+end
+`;
 
-  console.log();
-  log.dim("After adding the hook, restart your shell or source the config file.");
+function detectShell(): { name: string; configPath: string; hook: string } | null {
+  const shell = process.env.SHELL || "";
+  const home = homedir();
+
+  if (shell.includes("zsh")) {
+    return { name: "Zsh", configPath: join(home, ".zshrc"), hook: ZSH_HOOK };
+  }
+  if (shell.includes("bash")) {
+    const bashrc = join(home, ".bashrc");
+    const profile = join(home, ".bash_profile");
+    const configPath = existsSync(bashrc) ? bashrc : profile;
+    return { name: "Bash", configPath, hook: BASH_HOOK };
+  }
+  if (shell.includes("fish")) {
+    return {
+      name: "Fish",
+      configPath: join(home, ".config", "fish", "config.fish"),
+      hook: FISH_HOOK,
+    };
+  }
+  return null;
+}
+
+export async function autoInstall(): Promise<void> {
+  const shell = detectShell();
+
+  if (!shell) {
+    log.error("Could not detect your shell. Supported: zsh, bash, fish.");
+    return;
+  }
+
+  // Check if already installed
+  if (existsSync(shell.configPath)) {
+    const content = readFileSync(shell.configPath, "utf-8");
+    if (content.includes(HOOK_MARKER)) {
+      log.info(`Shell hook already installed in ${shell.configPath}`);
+      return;
+    }
+  }
+
+  try {
+    await appendFile(shell.configPath, shell.hook, "utf-8");
+    log.success(`Shell hook added to ${shell.configPath}`);
+    console.log(chalk.dim(`\n  Restart your shell or run:`));
+    console.log(chalk.cyan(`  source ${shell.configPath}`));
+  } catch (error: any) {
+    log.error(`Failed to write to ${shell.configPath}: ${error.message}`);
+  }
+}
+
+async function autoUninstall(): Promise<void> {
+  const shell = detectShell();
+
+  if (!shell) {
+    log.error("Could not detect your shell. Supported: zsh, bash, fish.");
+    return;
+  }
+
+  if (!existsSync(shell.configPath)) {
+    log.info("No shell config file found.");
+    return;
+  }
+
+  const content = readFileSync(shell.configPath, "utf-8");
+  if (!content.includes(HOOK_MARKER)) {
+    log.info("Shell hook is not installed.");
+    return;
+  }
+
+  const cleaned = content.replace(shell.hook, "");
+  await writeFile(shell.configPath, cleaned, "utf-8");
+  log.success(`Shell hook removed from ${shell.configPath}`);
+  console.log(chalk.dim(`\n  Restart your shell or run:`));
+  console.log(chalk.cyan(`  source ${shell.configPath}`));
 }
