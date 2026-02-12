@@ -11,6 +11,7 @@ import {
   setBinding,
 } from "../services/store.js";
 import { autoInstall } from "./auto.js";
+import { switchCommand } from "./switch.js";
 
 export async function restrictCommand(
   subcommandOrProfile?: string
@@ -56,6 +57,9 @@ async function restrictSet(profileName: string): Promise<void> {
 
   // Auto-install shell hook if not already installed
   await autoInstall();
+
+  // Switch to the restricted profile immediately
+  await switchCommand(profileName);
 }
 
 async function restrictInteractive(): Promise<void> {
